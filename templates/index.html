@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ImageToSketch</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="sidebar">
+      <h2>Sketch Styles</h2>
+      <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="image" id="imageInput" required><br>
+        <label for="style">Style:</label>
+        <select name="style" id="style">
+          <option value="light">Light</option>
+          <option value="classic">Classic</option>
+          <option value="dark">Dark</option>
+          <option value="color">Color</option>
+          <option value="charcoal">Charcoal</option>
+          <option value="canny">Canny</option>
+          <option value="cartoon">Cartoon</option>
+        </select><br>
+
+        <label for="blur">Blur Intensity:</label>
+        <input type="range" name="blur" id="blur" min="3" max="25" value="7"><br>
+
+        <button type="submit">Generate Sketch</button>
+      </form>
+      <a id="downloadLink" style="display:none;" target="_blank">Download Sketch</a>
+    </div>
+
+    <div class="preview">
+      <h2>Preview</h2>
+      <img id="outputImage" src="" alt="Output will appear here">
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const output = document.getElementById('outputImage');
+    const downloadLink = document.getElementById('downloadLink');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      const response = await fetch('/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const result = await response.json();
+      if (result.filename) {
+        output.src = `/static/output/${result.filename}`;
+        downloadLink.href = `/download/${result.filename}`;
+        downloadLink.textContent = "Download Sketch";
+        downloadLink.style.display = 'inline-block';
+      }
+    });
+  </script>
+</body>
+</html>
